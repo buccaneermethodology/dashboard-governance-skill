@@ -58,7 +58,7 @@ For non-trivial governed batches, split the work conceptually into three lanes:
 - Validation: checks the result against acceptance criteria and records a verdict with evidence.
 - Closure: reconciles Dashboard rows, scope narrowing, follow-on sessions, decisions, and next recommendation.
 
-The lanes can be done by one agent in sequence or by multiple agents in parallel. Multi-agent execution is an advanced option, not a requirement.
+Respect project independence requirements. An implementer cannot supply an independent verdict on their own work. Multi-agent execution is an advanced option, not a requirement.
 
 ## Validation Gate
 
@@ -69,13 +69,13 @@ When a Stage Plan or governed batch uses a Validation lane, do not mark it `done
 3. Failures or conditions have either been fixed or converted into explicit follow-on sessions, risks, exceptions, or decisions.
 4. Closure has updated affected Big Ideas, Sessions, Stage Plans, and next recommendations.
 
-If validation is not possible, record why in Notes and keep the status honest: `blocked`, `decision-needed`, `cancelled`, or a narrower `done` row with follow-on work.
+无法验收时按项目规则记录缺口与恢复条件。项目未设阻塞状态时保留活动值并在备注说明。不得改成取消或完成，也不能以便携状态替代项目允许值。
 
 ## Scope Narrowing In Advanced Batches
 
 When a governed batch finishes only part of the original Stage Plan or Session:
 
-1. Narrow the completed row before closing it.
+1. Preserve the original requirement and record the actual subset, impact and required approvals. Apply project closure rules.
 2. Record the reason for narrowing in Notes or a closeout artifact.
 3. Add follow-on rows for each remaining concrete part.
 4. Keep risk, exception, metric, and external artifact indexes aligned with the narrowed scope.

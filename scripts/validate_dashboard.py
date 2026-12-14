@@ -61,13 +61,20 @@ def default_contract() -> Path:
 
 
 def discover_contract(dashboard: Path, explicit: str | None) -> Path:
-    if explicit:
+    if explicit is not None:
         return Path(explicit).resolve()
-    for root in [dashboard.parent, *dashboard.parents]:
-        candidate = root / "kb/data/strategy/dashboard_governance_contract.json"
-        if candidate.is_file():
-            return candidate
-    return default_contract()
+    name = "dashboard_governance_contract.json"
+    candidates = (dashboard / name, dashboard.parent / "kb/data/strategy" / name)
+    found = [path for path in candidates if path.exists() or path.is_symlink()]
+    if len(found) == 1:
+        return found[0]
+    if found:
+        raise ValueError("发现多份项目合同，请依据项目规则用 --contract 指定其中一份")
+    sample = default_contract()
+    raise ValueError(
+        "未找到唯一项目合同，请先核对项目规则及校验器。仅在明确采用便携样例时指定 "
+        f'--contract "{sample}"'
+    )
 
 
 def load_contract(path: Path) -> dict[str, Any]:
@@ -75,7 +82,9 @@ def load_contract(path: Path) -> dict[str, Any]:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ValueError(f"contract unreadable: {path}: {exc}") from exc
-    statuses = data.get("lifecycle_status", {}).get("allowed")
+    if not isinstance(data, dict) or not isinstance(data.get("lifecycle_status"), dict):
+        raise ValueError("contract must define a lifecycle_status object")
+    statuses = data["lifecycle_status"].get("allowed")
     forbidden = data.get("forbidden_status_collapses")
     columns = data.get("required_columns")
     if not isinstance(statuses, list) or not statuses or not all(isinstance(x, str) for x in statuses):
@@ -94,6 +103,13 @@ def load_contract(path: Path) -> dict[str, Any]:
         )
     if not isinstance(columns, dict):
         raise ValueError("contract required_columns must be an object")
+    for filename, fields in columns.items():
+        if Path(filename).name != filename or not isinstance(fields, list) or not all(
+            isinstance(field, str) and field.strip() for field in fields
+        ):
+            raise ValueError(f"invalid required_columns entry: {filename}")
+    if "Status" not in columns.get("Sessions.md", []):
+        raise ValueError("contract must require Sessions.md Status")
     return data
 
 
@@ -109,6 +125,10 @@ def validate_file(path: Path, contract: dict[str, Any], max_notes_chars: int) ->
     if missing:
         errors.append(f"{path.name}: missing required columns: {', '.join(missing)}")
     allowed = set(contract["lifecycle_status"]["allowed"])
+    # 仅沿用便携小写样例的历史大小写兼容，项目声明的拼写原样比较。
+    portable = contract.get("contract_role") == "portable_default" and all(
+        value == value.lower() for value in allowed
+    )
     seen: set[str] = set()
     keys: list[tuple[str, int]] = []
     sortable = True
@@ -129,12 +149,14 @@ def validate_file(path: Path, contract: dict[str, Any], max_notes_chars: int) ->
                 errors.append(f"{label}: ID should look like PREFIX-001")
                 sortable = False
         if "Status" in table.headers:
-            status = clean(row.get("Status", "")).lower()
+            status = clean(row.get("Status", ""))
+            if portable:
+                status = status.lower()
             if not status:
                 errors.append(f"{label}: Status is empty")
             elif status not in allowed:
                 errors.append(f"{label}: invalid Status `{status}`; contract allows {', '.join(sorted(allowed))}")
-            elif status == "done":
+            elif status.lower() == "done":
                 notes = clean(row.get("Notes", ""))
                 durable = [clean(row.get(column, "")) for column in DURABLE_COLUMNS if column in table.headers]
                 if "Notes" in table.headers and not notes:
@@ -211,12 +233,13 @@ def main() -> int:
     parser.add_argument("--max-notes-chars", type=int, default=240)
     args = parser.parse_args()
     dashboard = Path(args.dashboard_dir).resolve()
-    contract_path = discover_contract(dashboard, args.contract)
     try:
+        contract_path = discover_contract(dashboard, args.contract)
         contract = load_contract(contract_path)
     except ValueError as exc:
         print(f"ERROR: {exc}")
         return 1
+    print(f"表格校验依据 {contract_path}，项目登记与收尾路径须另行核实")
     errors, warnings = validate_dashboard(dashboard, contract, args.max_notes_chars, args.require_registry)
     for warning in warnings:
         print(f"WARNING: {warning}")

@@ -20,9 +20,9 @@ Every Big Idea and Session should expose:
 
 ## Contract And Status Authority
 
-Prefer the project's `kb/data/strategy/dashboard_governance_contract.json`. It is the lifecycle and field authority for that project. If it is absent, explicitly use the bundled `examples/contracts/dashboard_governance_contract.json` as the portable default; do not imply that a project-specific contract exists.
-
-The bundled default authorizes `todo`, `doing`, `blocked`, `decision-needed`, `done`, `archived`, and `cancelled`. A project contract may choose other values. Validators and agents must read the selected contract rather than maintaining a second enum.
+1. 先读项目指令、总看板、规则页和项目明确指定的合同与校验器。以实际路径、参数、允许值和大小写为准，记下来源。文件名可以不同。即便没有 JSON，明确的项目状态和登记校验仍然有效。规则和校验器不一致、声明的合同缺失或工具不可用时，报告具体冲突及受影响动作，禁止以样例覆盖。
+2. 随附表格工具接受项目指定的 `--contract`。未指定时只查项目内的 `Dashboard/dashboard_governance_contract.json` 和 `kb/data/strategy/dashboard_governance_contract.json`，两处并存时须显式消歧。无对应 JSON 时按项目实际工具检查，不自动运行发现的脚本。无项目专约且明确采用默认样例时才按[安装入口](../SKILL.md)指定 `examples/contracts/dashboard_governance_contract.json`。
+3. 仅便携样例定义 `todo`、`doing`、`blocked`、`decision-needed`、`done`、`archived`、`cancelled` 这组值。全小写的便携默认合同保留历史大小写兼容。项目合同按原样比对，改用自定义状态时也要将 contract_role 改为项目角色。示例中的状态名不约束其他项目。例如项目仅允许“排队、进行中、已交付、取消”，进行中的导出核对缺少样本时，保留“进行中”，在备注写清缺少的样本、谁补、补齐后重测哪一项。
 
 Project these axes independently:
 
@@ -44,13 +44,15 @@ A registry-capable Dashboard exposes four surfaces:
 3. `Archives/Sessions/*.md`: authoritative historical Session records.
 4. `Archives/Sessions/archive_manifest.json`: archive inventory and counts.
 
-Use the project-provided tooling. The bundled advanced example demonstrates this portable command order:
+只在实际变更登记面或项目明确要求时运行登记门。读记录和写普通报告本身不触发修复。先核对项目自带工具及其调用约定。下列维护仓高级样例展示顺序，只有预检无错误且明确报告可重建的派生漂移时才执行 apply。
 
 ```bash
 python3 Dashboard/tools/session_registry.py reconcile --repo . --check
 python3 Dashboard/tools/session_registry.py validate --repo .
 # edit an authoritative Markdown record
 python3 Dashboard/tools/session_registry.py reconcile --repo . --check
+python3 Dashboard/tools/session_registry.py validate --repo .
+# only for confirmed repairable drift
 python3 Dashboard/tools/session_registry.py reconcile --repo . --apply  # derived drift only
 python3 Dashboard/tools/session_registry.py reconcile --repo . --check
 python3 Dashboard/tools/session_registry.py validate --repo .
@@ -139,6 +141,10 @@ The Dashboard is an index, not a second KB.
 - Use Notes for durable pointers and concise rationale, not transcripts.
 - Keep a short `Current Frontier` or `Current Snapshot` near the top of the Dashboard README when the project has many open rows.
 
+## 登记与收尾走查
+
+从总看板重新查找一次任务，避免依赖对话里的直达路径。以“库存导出核对”为例，先从库存主线查询是否已有覆盖同一完成条件的登记。若只有一份报告，核实是否需要新登记、缺少父项关联还是仅缺结果链接。只在有权时补齐，再从总入口回读。读者应能找到权威任务行、打开核对结果，并知道剩余仓库由谁在取得哪份样本后复验。任一环节断开时标明断点，表格校验通过不能证明链路完整。只问某个字段含义无需建行。
+
 ## End-of-Task Review
 
 Ask:
@@ -167,7 +173,7 @@ Expected first actions:
 1. Read repository-specific dashboard rules before editing rows.
 2. Identify the active or completed session.
 3. Decide whether stable truth changed and belongs in the KB instead.
-4. If the completed work is narrower than the row, update the row text before closing it.
+4. Preserve the original scope and approvals. Leave unmet requirements visible and respect project closure gates.
 5. Update status and durable output paths.
 6. Evaluate new sessions with the emergent session filter.
 7. Add concrete P0/P1 candidates by default, and P2/P3 only when they preserve specific high-value memory.
@@ -179,8 +185,8 @@ Output checklist:
 - Completed sessions do not automatically close parent Big Ideas.
 - Decisions are recorded separately from task rows.
 - New sessions expose Topic, Scope, and Purpose.
-- `todo` means visible candidate, not execution commitment.
-- `cancelled` means intentionally stopped, not forgotten.
+- In the portable default, `todo` means visible candidate, not execution commitment.
+- In the portable default, `cancelled` means intentionally stopped, not forgotten.
 - Closeout does not overclaim broader work than actually completed.
 - Final next recommendations explain what, why now, and why before other open rows.
 - Final response states whether KB and Dashboard needed updates.

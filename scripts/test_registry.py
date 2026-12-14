@@ -499,7 +499,51 @@ def test_transactional_registry(root: Path) -> None:
     )
 
 
+def check_installed_dashboard(root: Path) -> None:
+    skill = ROOT / "skill/dashboard-governance"
+    for source in (VALIDATOR, CONTRACT):
+        if (skill / source.relative_to(ROOT)).read_bytes() != source.read_bytes():
+            raise AssertionError(f"安装副本与维护源不一致 {source}")
+    installed = shutil.copytree(skill, root / skill.name)
+    dashboard = shutil.copytree(ROOT / "examples/Dashboard", root / "库存 核对/Dashboard")
+    command = [sys.executable, "-I", str(installed / VALIDATOR.relative_to(ROOT)), str(dashboard)]
+    sample = installed / CONTRACT.relative_to(ROOT)
+    run(*command, "--contract", str(sample))
+    if "--contract" not in run(*command, expect=1).stdout:
+        raise AssertionError("未选择项目依据时须提示显式指定合同")
+
+    data = json.loads(sample.read_text(encoding="utf-8"))
+    data["contract_role"] = "project"
+    data["lifecycle_status"] = {
+        "allowed": ["Queued", "Working", "Done", "Stopped"],
+        "active": "Working", "candidate": "Queued", "terminal": ["Done", "Stopped"],
+    }
+    local = dashboard / CONTRACT.name
+    local.write_text(json.dumps(data), encoding="utf-8")
+    for name in ("Sessions.md", "Big_Ideas.md", "Decisions.md"):
+        path = dashboard / name
+        text = path.read_text(encoding="utf-8")
+        text = text.replace("`todo`", "`Queued`").replace("`doing`", "`Working`").replace("`done`", "`Done`")
+        path.write_text(text, encoding="utf-8")
+    run(*command)
+    sessions = dashboard / "Sessions.md"
+    original = sessions.read_text(encoding="utf-8")
+    for status in ("blocked", "working"):
+        sessions.write_text(original.replace("`Queued`", f"`{status}`"), encoding="utf-8")
+        if f"invalid Status `{status}`" not in run(*command, expect=1).stdout:
+            raise AssertionError(f"应按项目拼写拒绝 {status}")
+    sessions.write_text(original, encoding="utf-8")
+    other = dashboard.parent / "kb/data/strategy" / CONTRACT.name
+    other.parent.mkdir(parents=True)
+    shutil.copyfile(sample, other)
+    run(*command, expect=1)
+    run(*command, "--contract", str(local))
+    run(*command, "--contract", str(root / "missing.json"), expect=1)
+
+
 def main() -> int:
+    with tempfile.TemporaryDirectory(prefix="dashboard-install-") as work:
+        check_installed_dashboard(Path(work))
     with tempfile.TemporaryDirectory(prefix="dashboard-registry-") as tmp:
         root = Path(tmp)
         project, dashboard, registry = install_sample(root, "positive")

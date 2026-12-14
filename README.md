@@ -1,6 +1,6 @@
 # Dashboard Governance Skill
 
-Current candidate version: `0.4.1`. Local files and validators do not prove publication; publication requires the tag and GitHub Release steps in `docs/PUBLISHING.md`.
+Current candidate version: `0.5.0`. Local files and validators do not prove publication; publication requires the tag and GitHub Release steps in `docs/PUBLISHING.md`.
 
 [![validate](https://github.com/buccaneermethodology/dashboard-governance-skill/actions/workflows/validate.yml/badge.svg)](https://github.com/buccaneermethodology/dashboard-governance-skill/actions/workflows/validate.yml)
 [![MIT License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -51,7 +51,7 @@ After non-trivial work, the agent reviews whether a new bounded next step has be
 
 ### Scope-Aware Closeout
 
-If actual work completed only a narrowed subset of the original session, the agent should update the row text first, then mark it `done`, then add follow-on sessions for the remaining concrete work.
+项目指定的状态、校验器和收尾规则优先。开工先核实归属，收尾从总看板回读任务、结果、遗留和接手人。保留原范围和批准依据，未达退出条件不能缩小任务后关闭。
 
 ### Minimal And Advanced Modes
 
@@ -92,6 +92,8 @@ cp -R skill/dashboard-governance ~/.codex/skills/dashboard-governance
 ```
 
 Start a new Codex session so the skill registry is reloaded.
+
+安装目录含便携合同与表格校验器，详见[调用方法](skill/dashboard-governance/SKILL.md)。未指定合同且项目无唯一可用 JSON 时，须按项目规则确认依据。使用便携默认样例需显式传入 `--contract`。
 
 ### 3. Add Dashboard templates to a project
 
@@ -159,7 +161,7 @@ Expected Dashboard effects:
 | Big Ideas | Update the parent track's next step without closing it prematurely. |
 | Decisions | Add or resolve provider, dependency, or rollout choices if they affect later sessions. |
 | Emergent sessions | Add concrete P0/P1 candidates, and P2/P3 only when they preserve specific high-cost memory. |
-| Scope narrowing | If the task completed only a subset, narrow the row before marking it `done` and add follow-on sessions. |
+| Scope narrowing | Record the actual subset, approval and follow-ons while preserving the original scope and closure criteria. |
 | Final response | State whether Dashboard and stable project truth needed updates, then recommend the next row with why-now and why-this detail. |
 
 A minimal Session row looks like this:

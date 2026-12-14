@@ -1,4 +1,4 @@
 interface:
   display_name: "Dashboard Governance"
-  short_description: "Maintain Dashboard execution state"
-  default_prompt: "Use $dashboard-governance to update a Big-Idea/Session/Decision Dashboard after a project task, group Goal or Stage Plan artifacts into one batch directory, close narrowed work honestly, and recommend the next row with rationale."
+  short_description: "按项目规则核实任务归属、状态与收尾路径"
+  default_prompt: "用 $dashboard-governance 先查项目规则、校验器和已有登记，区分咨询与需登记工作。收尾从总看板回查任务、结果、遗留项与接手人。"

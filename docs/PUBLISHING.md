@@ -5,7 +5,7 @@ Use this checklist before publishing the dashboard-governance skill.
 ## Preflight
 
 - Remove private project names, absolute local paths, and proprietary examples.
-- Confirm `VERSION`, tag, and release title all use `0.4.1` / `v0.4.1`.
+- Confirm `VERSION`, tag, and release title all use `0.5.0` / `v0.5.0`.
 - Keep the installable skill folder self-contained under `skill/dashboard-governance/`.
 - Keep examples generic enough to copy into another repository.
 - Run `python3 scripts/validate_skill.py skill/dashboard-governance`.
@@ -34,17 +34,17 @@ Build the release assets twice from the exact committed tree and compare them be
 ```bash
 python3 scripts/build_release_package.py build \
   --source skill/dashboard-governance \
-  --version 0.4.1 \
+  --version 0.5.0 \
   --output-dir dist-a
 python3 scripts/build_release_package.py build \
   --source skill/dashboard-governance \
-  --version 0.4.1 \
+  --version 0.5.0 \
   --output-dir dist-b
-cmp dist-a/dashboard-governance-skill-v0.4.1.tar.gz \
-  dist-b/dashboard-governance-skill-v0.4.1.tar.gz
+cmp dist-a/dashboard-governance-skill-v0.5.0.tar.gz \
+  dist-b/dashboard-governance-skill-v0.5.0.tar.gz
 cmp dist-a/SHA256SUMS dist-b/SHA256SUMS
 python3 scripts/build_release_package.py verify \
-  --archive dist-a/dashboard-governance-skill-v0.4.1.tar.gz \
+  --archive dist-a/dashboard-governance-skill-v0.5.0.tar.gz \
   --checksums dist-a/SHA256SUMS \
   --source skill/dashboard-governance
 ```
@@ -54,40 +54,50 @@ The archive contains only the installable `dashboard-governance/` skill director
 Before any remote write, verify that the tag and release do not already exist:
 
 ```bash
-git ls-remote --tags origin 'refs/tags/v0.4.1' 'refs/tags/v0.4.1^{}'
-gh release view v0.4.1 --repo buccaneermethodology/dashboard-governance-skill
+git ls-remote --tags origin 'refs/tags/v0.5.0' 'refs/tags/v0.5.0^{}'
+gh release view v0.5.0 --repo buccaneermethodology/dashboard-governance-skill
 ```
 
 After the committed candidate and CI pass, create and push the tag, then create the release with both assets:
 
 ```bash
-git tag -a v0.4.1 -m "dashboard-governance v0.4.1"
-git push origin v0.4.1
-gh release create v0.4.1 \
-  dist-a/dashboard-governance-skill-v0.4.1.tar.gz \
+git tag -a v0.5.0 -m "dashboard-governance v0.5.0"
+git push origin v0.5.0
+gh release create v0.5.0 \
+  dist-a/dashboard-governance-skill-v0.5.0.tar.gz \
   dist-a/SHA256SUMS \
   --repo buccaneermethodology/dashboard-governance-skill \
-  --title "dashboard-governance v0.4.1" \
-  --notes "See the v0.4.1 release notes in docs/PUBLISHING.md."
+  --title "dashboard-governance v0.5.0" \
+  --notes "See the v0.5.0 release notes in docs/PUBLISHING.md."
 ```
 
 Do not treat release creation as verification. Download the remote assets into a fresh directory, verify `SHA256SUMS`, verify archive inventory, and compare the remote tag commit with the intended release commit:
 
 ```bash
-mkdir -p /tmp/dashboard-governance-v0.4.1-readback
-gh release download v0.4.1 \
+mkdir -p /tmp/dashboard-governance-v0.5.0-readback
+gh release download v0.5.0 \
   --repo buccaneermethodology/dashboard-governance-skill \
-  --dir /tmp/dashboard-governance-v0.4.1-readback
-cd /tmp/dashboard-governance-v0.4.1-readback
+  --dir /tmp/dashboard-governance-v0.5.0-readback
+cd /tmp/dashboard-governance-v0.5.0-readback
 shasum -a 256 -c SHA256SUMS
 cd -
 python3 scripts/build_release_package.py verify \
-  --archive /tmp/dashboard-governance-v0.4.1-readback/dashboard-governance-skill-v0.4.1.tar.gz \
-  --checksums /tmp/dashboard-governance-v0.4.1-readback/SHA256SUMS \
+  --archive /tmp/dashboard-governance-v0.5.0-readback/dashboard-governance-skill-v0.5.0.tar.gz \
+  --checksums /tmp/dashboard-governance-v0.5.0-readback/SHA256SUMS \
   --source skill/dashboard-governance
-git ls-remote --tags origin 'refs/tags/v0.4.1' 'refs/tags/v0.4.1^{}'
-gh release view v0.4.1 --repo buccaneermethodology/dashboard-governance-skill --json tagName,targetCommitish,assets,url
+git ls-remote --tags origin 'refs/tags/v0.5.0' 'refs/tags/v0.5.0^{}'
+gh release view v0.5.0 --repo buccaneermethodology/dashboard-governance-skill --json tagName,targetCommitish,assets,url
 gh run list --repo buccaneermethodology/dashboard-governance-skill --limit 10
+```
+
+## v0.5.0 发行说明
+
+非平凡工作主动核对主线、登记和收尾证据。校验器优先采用项目指定的状态、路径和约束。安装包内包含校验器和可移植示例。
+
+升级提示：旧版在项目没有唯一合同时可能自动使用便携样例。新版遇到缺失或歧义会停止，按项目声明的大小写验证状态。请用 --contract 指定真实项目合同。仅在明确选用便携样例时，在源仓运行以下示例。
+
+```sh
+python3 scripts/validate_dashboard.py examples/Dashboard --contract examples/contracts/dashboard_governance_contract.json
 ```
 
 ## v0.4.1 Release Notes
