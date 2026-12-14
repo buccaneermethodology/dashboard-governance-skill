@@ -21,7 +21,7 @@ Every Big Idea and Session should expose:
 ## Contract And Status Authority
 
 1. 先读项目指令、总看板、规则页和项目明确指定的合同与校验器。以实际路径、参数、允许值和大小写为准，记下来源。文件名可以不同。即便没有 JSON，明确的项目状态和登记校验仍然有效。规则和校验器不一致、声明的合同缺失或工具不可用时，报告具体冲突及受影响动作，禁止以样例覆盖。
-2. 随附表格工具接受项目指定的 `--contract`。未指定时只查项目内的 `Dashboard/dashboard_governance_contract.json` 和 `kb/data/strategy/dashboard_governance_contract.json`，两处并存时须显式消歧。无对应 JSON 时按项目实际工具检查，不自动运行发现的脚本。无项目专约且明确采用默认样例时才按[安装入口](../SKILL.md)指定 `examples/contracts/dashboard_governance_contract.json`。
+2. 随附表格工具接受项目指定的 `--contract`。未指定时只查项目内的 `Dashboard/dashboard_governance_contract.json` 和 `kb/data/strategy/dashboard_governance_contract.json`，两处并存时须显式消歧。无对应 JSON 时按项目实际工具检查，不自动运行发现的脚本。无项目专约且明确采用默认样例时，才用 `--contract` 指定安装根目录下的 `examples/contracts/dashboard_governance_contract.json`。
 3. 仅便携样例定义 `todo`、`doing`、`blocked`、`decision-needed`、`done`、`archived`、`cancelled` 这组值。全小写的便携默认合同保留历史大小写兼容。项目合同按原样比对，改用自定义状态时也要将 contract_role 改为项目角色。示例中的状态名不约束其他项目。例如项目仅允许“排队、进行中、已交付、取消”，进行中的导出核对缺少样本时，保留“进行中”，在备注写清缺少的样本、谁补、补齐后重测哪一项。
 
 Project these axes independently:
